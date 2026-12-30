@@ -1,0 +1,8 @@
+.env
+.env.*
+.claude/settings.local.json
+data/raw/
+ebd_*
+cdk.out/
+node_modules/
+target/
