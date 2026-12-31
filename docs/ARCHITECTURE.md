@@ -171,18 +171,20 @@ flowchart LR
         jenkins["Jenkins in Docker<br/>started by Peter"]
     end
     gh["GitHub<br/>public repo ornidex"]
+    tests["GitHub Actions<br/>runs the API tests,<br/>never deploys"]
     cdk["AWS CDK in Java"]
     aws["AWS resources"]
 
     cc --> code
     code -->|"runs against"| local
     code -->|push| gh
+    gh -->|"pull requests and main"| tests
     gh -->|"approved code"| jenkins
     jenkins --> cdk
     cdk --> aws
 
     classDef decided fill:#e8f1fb,stroke:#1f5fa8,stroke-width:2px,color:#111
-    class cc,code,local,jenkins,gh,cdk,aws decided
+    class cc,code,local,jenkins,gh,tests,cdk,aws decided
 ```
 
 ## Open architecture questions
