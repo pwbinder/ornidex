@@ -50,6 +50,7 @@ Each design choice has one of three labels:
 - The yearly tables are created when the import is built. The API skeleton does not need them.
 - `county.code` is eBird's county code, such as `US-MO-189`.
 - `species.id` is eBird's species code, such as `norcar`. It comes from eBird's separate taxonomy list.
+- Every `species_county_week` row needs a `county_week` row for the same county and week. The database enforces this.
 - The API skeleton's migration is `api/src/main/resources/db/migration/V1__create_core_tables.sql`.
 
 ### API
@@ -108,6 +109,7 @@ All paths except the health check are under `/api/v1`.
 ## Open
 
 - Data conversion process and monthly refresh
+  - Requirement: the import must reject any detection count higher than its checklist count.
 - Minimum checklist count before showing a percentage
 - How Jenkins gets access to AWS
 - Frontend framework
