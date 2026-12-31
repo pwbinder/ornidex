@@ -162,24 +162,21 @@ flowchart LR
         cc["Claude Code"]
         code["ornidex working copy"]
         local[("PostgreSQL<br/>in Docker")]
+        jenkins["Jenkins in Docker<br/>started by Peter"]
     end
-    gh["GitHub<br/>private repo ornidex"]
-    how["? Deployment<br/>from computer or GitHub"]
+    gh["GitHub<br/>public repo ornidex"]
     cdk["AWS CDK in Java"]
     aws["AWS resources"]
 
     cc --> code
     code -->|"runs against"| local
     code -->|push| gh
-    code -.-> how
-    gh -.-> how
-    how --> cdk
+    gh -->|"approved code"| jenkins
+    jenkins --> cdk
     cdk --> aws
 
     classDef decided fill:#e8f1fb,stroke:#1f5fa8,stroke-width:2px,color:#111
-    classDef open fill:#fff,stroke:#c0392b,stroke-width:3px,stroke-dasharray:2 3,color:#111
-    class cc,code,local,gh,cdk,aws decided
-    class how open
+    class cc,code,local,jenkins,gh,cdk,aws decided
 ```
 
 ## Open architecture questions
@@ -187,7 +184,7 @@ flowchart LR
 The spec does not answer these yet.
 
 - **Conversion:** where does it run, and what starts the monthly refresh?
-- **Deployment:** does it run from Peter's computer or from GitHub?
+- **Jenkins access to AWS:** how does Jenkins sign in to AWS, and what is it allowed to change? Suggestion: make Jenkins reachable only from Peter's computer, because it can deploy.
 - **Shutdown and restore:** DevOps jobs will handle this later. What do they remove, and what do they keep? A stopped RDS instance [restarts by itself after seven days](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_StopInstance.html), and its storage is still billed. A longer shutdown needs another method, such as a snapshot.
 - **HTTPS to the API:** a single-instance environment has no load balancer to handle HTTPS, so [HTTPS has to be set up on the instance](https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/https-singleinstance.html). Is it needed for the first deployment, when requests go straight to the API? Is it needed later, between CloudFront and the API?
 - **Network access:** can the database be reached only from the API, and how does the import reach it?

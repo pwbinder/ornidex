@@ -32,6 +32,7 @@ Each design choice has one of three labels:
 - **Shared checklists:** a checklist shared by several birders counts once.
 - **Species only:** subspecies are rolled up to their species. Hybrids and entries not identified to one species, such as "gull sp.", are dropped.
 - **Weeks:** each year has 48 weeks, four per month: days 1–7, 8–14, 15–21 and 22 to the end of the month. Week 1 starts on January 1.
+- **Labels:** Abundant (20%+), Common (5% to under 20%), Uncommon (1% to under 5%), Rare (under 1%).
 
 ### Data model
 
@@ -59,6 +60,8 @@ All paths are under `/api/v1`.
 - `GET /counties/{code}/birds?date=`
 - `GET /species/{id}/counties?date=`
 
+`date` is a full date such as `2027-04-20`. It defaults to today, and the year is ignored. Results include the percentage, the label and the checklist count.
+
 ### Architecture
 
 - API: Java and Spring Boot, prioritizing response speed
@@ -70,26 +73,19 @@ All paths are under `/api/v1`.
 - CloudFront timing: deploy the API first without CloudFront and measure its speed, then add CloudFront when frontend work starts
 - Database: PostgreSQL on the smallest RDS size, created separately from Beanstalk
 - Infrastructure: AWS CDK in Java
+- Deployment: through Jenkins (for now), running in Docker on Peter's computer. Peter starts each deployment, and none are automatic.
 - Operations: ability to shut down and restore the project, handled by DevOps jobs to be added later (details later)
 
 ### Development
 
 - Claude Code on Claude Pro
 - Windows 11 with WSL 2 (Ubuntu), and Docker for the local database
-- One private GitHub repository, `ornidex`
+- One public GitHub repository, `ornidex`, which also serves as a portfolio project
 - Backend first (API, Spring Boot and database), with the frontend later
 
 ## Proposed
 
-### API details
-
-- `date` is a full date such as `2027-04-20`. It defaults to today, and the year is ignored.
-- Results include the percentage, the label and the checklist count.
-
-### Other proposals
-
 - Data: eBird Basic Dataset plus Sampling Event Data, using complete checklists only
-- Labels: Abundant (20%+), Common (5% to under 20%), Uncommon (1% to under 5%), Rare (under 1%)
 - Hosting: CloudFront for caching (added with the frontend), S3 for website files and raw data
 - AWS region: us-east-2
 - Response target: under 300 ms for most requests
@@ -100,6 +96,7 @@ All paths are under `/api/v1`.
 
 - Data conversion process and monthly refresh
 - Minimum checklist count before showing a percentage
+- How Jenkins gets access to AWS
 - Frontend framework
 - Later features
 
