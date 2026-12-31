@@ -50,30 +50,35 @@ flowchart LR
     pc["Peter's computer<br/>manual download"]
     raw["S3<br/>private raw data"]
     conv["? Conversion<br/>where and how it runs"]
-    db[("PostgreSQL<br/>weekly counts")]
+    yearly[("PostgreSQL<br/>yearly tables")]
+    weekly[("PostgreSQL<br/>combined weekly tables")]
 
     ebird -->|"periodic batch"| pc
     pc -->|upload| raw
     raw --> conv
-    conv -->|"complete checklists only"| db
+    conv -->|"complete checklists only"| yearly
+    yearly -->|"add up last 10 years"| weekly
 
     classDef decided fill:#e8f1fb,stroke:#1f5fa8,stroke-width:2px,color:#111
     classDef proposed fill:#fff,stroke:#555,stroke-width:2px,stroke-dasharray:8 4,color:#111
     classDef open fill:#fff,stroke:#c0392b,stroke-width:3px,stroke-dasharray:2 3,color:#111
-    class pc,db decided
+    class pc,yearly,weekly decided
     class ebird,raw proposed
     class conv open
 ```
 
-eBird as the source is decided. The choice of these two datasets is proposed.
+eBird as the source is decided. The choice of these two datasets is proposed. The species codes also need eBird's taxonomy list, and the county center points need another source. The conversion applies the counting rules in [SPEC.md](SPEC.md).
 
-## 3. Data model (proposed)
+## 3. Data model (decided)
 
 ```mermaid
 erDiagram
     county ||--o{ county_week : "has weekly totals"
     county ||--o{ species_county_week : "has detections"
     species ||--o{ species_county_week : "is detected in"
+    county ||--o{ county_week_year : "has yearly totals"
+    county ||--o{ species_county_week_year : "has yearly detections"
+    species ||--o{ species_county_week_year : "is detected in"
 
     county {
         text code PK
@@ -99,9 +104,22 @@ erDiagram
         int week PK
         int detection_count
     }
+    county_week_year {
+        text county_code PK, FK
+        int week PK
+        int year PK
+        int checklist_count
+    }
+    species_county_week_year {
+        text species_id PK, FK
+        text county_code PK, FK
+        int week PK
+        int year PK
+        int detection_count
+    }
 ```
 
-The spec names the columns. The types and keys here are suggestions.
+The spec names the columns. The types and keys here are suggestions. The yearly tables are created with the import, not with the API skeleton.
 
 For one species, county and week:
 
@@ -125,7 +143,7 @@ sequenceDiagram
         C-->>V: Cached list
     else Not cached
         C->>A: Forward request
-        A->>A: Turn date into week (rule open)
+        A->>A: Turn date into week
         A->>D: Read counts for county and week
         D-->>A: Detection and checklist counts
         A->>A: Calculate frequency and label

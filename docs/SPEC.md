@@ -2,7 +2,7 @@
 
 Updated December 31, 2026
 
-This file is the source of truth for Ornidex. Diagrams are in [ARCHITECTURE.md](ARCHITECTURE.md).
+This file is the source of truth for Ornidex. Diagrams are in [ARCHITECTURE.md](ARCHITECTURE.md), and the explanation for website visitors is in [METHODS.md](METHODS.md).
 
 Each design choice has one of three labels:
 
@@ -25,6 +25,39 @@ Each design choice has one of three labels:
 - Source: eBird data in periodic batches, downloaded manually for now
 - "Likely" is based on frequency of sightings
 - The website includes an eBird citation
+- The website explains the counting rules to visitors, using the text in [METHODS.md](METHODS.md)
+
+### Counting rules
+
+- **Shared checklists:** a checklist shared by several birders counts once.
+- **Species only:** subspecies are rolled up to their species. Hybrids and entries not identified to one species, such as "gull sp.", are dropped.
+- **Weeks:** each year has 48 weeks, four per month: days 1–7, 8–14, 15–21 and 22 to the end of the month. Week 1 starts on January 1.
+
+### Data model
+
+| Table | Columns |
+| --- | --- |
+| `county` | code, name, state, center latitude and longitude |
+| `species` | id, common name, scientific name, taxonomic order |
+| `county_week` | county code, week, checklist count |
+| `species_county_week` | species id, county code, week, detection count |
+| `county_week_year` | county code, week, year, checklist count |
+| `species_county_week_year` | species id, county code, week, year, detection count |
+
+- The import fills the two yearly tables, then adds up the last 10 years to build `county_week` and `species_county_week`.
+- The API reads the combined tables for both first features. The yearly tables allow for trends later.
+- The yearly tables are created when the import is built. The API skeleton does not need them.
+- `county.code` is eBird's county code, such as `US-MO-189`.
+- `species.id` is eBird's species code, such as `norcar`. It comes from eBird's separate taxonomy list.
+
+### API
+
+All paths are under `/api/v1`.
+
+- `GET /counties`
+- `GET /species?search=`
+- `GET /counties/{code}/birds?date=`
+- `GET /species/{id}/counties?date=`
 
 ### Architecture
 
@@ -44,25 +77,10 @@ Each design choice has one of three labels:
 
 ## Proposed
 
-### Data model
+### API details
 
-| Table | Columns |
-| --- | --- |
-| `county` | code, name, state, center latitude and longitude |
-| `species` | id, common name, scientific name, taxonomic order |
-| `county_week` | county code, week, checklist count |
-| `species_county_week` | species id, county code, week, detection count |
-
-48 weeks per year, combining several years of data.
-
-### API
-
-All paths are under `/api/v1`.
-
-- `GET /counties`
-- `GET /species?search=`
-- `GET /counties/{code}/birds?date=`
-- `GET /species/{id}/counties?date=`
+- `date` is a full date such as `2027-04-20`. It defaults to today, and the year is ignored.
+- Results include the percentage, the label and the checklist count.
 
 ### Other proposals
 
@@ -82,15 +100,7 @@ All paths are under `/api/v1`.
 - Frontend framework
 - Later features
 
-### Raised while reviewing the spec
-
-Claude raised these, and Peter has not answered them. Each suggestion is only a starting point.
-
-- **Week rule:** how do dates map to the 48 weeks? Suggestion: split each month at days 1–7, 8–14, 15–21 and 22 to the end.
-- **Shared checklists:** does a checklist shared by several birders count once? Suggestion: yes, so group outings don't inflate the percentages.
-- **Species only:** what happens to entries such as "gull sp.", hybrids and subspecies? Suggestion: roll subspecies up to species and drop the rest.
-
 ## Next actions
 
 1. Submit the eBird dataset request, if not done yet.
-2. Confirm the data model and API, then build the Spring Boot skeleton.
+2. Confirm the Spring Boot tools, then build the Spring Boot skeleton.
