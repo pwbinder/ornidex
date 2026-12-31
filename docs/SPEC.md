@@ -50,10 +50,11 @@ Each design choice has one of three labels:
 - The yearly tables are created when the import is built. The API skeleton does not need them.
 - `county.code` is eBird's county code, such as `US-MO-189`.
 - `species.id` is eBird's species code, such as `norcar`. It comes from eBird's separate taxonomy list.
+- The API skeleton's migration is `api/src/main/resources/db/migration/V1__create_core_tables.sql`.
 
 ### API
 
-All paths are under `/api/v1`.
+All paths except the health check are under `/api/v1`.
 
 - `GET /counties`
 - `GET /species?search=`
@@ -61,6 +62,15 @@ All paths are under `/api/v1`.
 - `GET /species/{id}/counties?date=`
 
 `date` is a full date such as `2027-04-20`. It defaults to today, and the year is ignored. Results include the percentage, the label and the checklist count.
+
+- **Today:** a missing date means today in the America/Chicago time zone.
+- **Order:** highest percentage first. Ties are ordered by taxonomic order for birds, and by name for counties.
+- **Percentage:** rounded to one decimal. The label uses the exact value, so 4.96% shows as 5.0% but is labeled Uncommon.
+- **No checklists:** a county's birds come back with `hasData: false`, `checklistCount: 0` and an empty list. In a species' counties, that county is listed last with `hasData: false` and a null percentage and label.
+- **Not reported:** if there are checklists but none include the bird, it is left out of the results.
+- **Species search:** matches any part of the common or scientific name, ignoring case. With no search text, it returns all species.
+- **Errors:** 404 for an unknown county or species, and 400 for an invalid date, in Spring's standard JSON problem format.
+- **Health check:** `GET /actuator/health`.
 
 ### Architecture
 
@@ -71,7 +81,7 @@ All paths are under `/api/v1`.
 - Database tests: Testcontainers, using a real PostgreSQL in Docker
 - Hosting: single-instance Elastic Beanstalk
 - CloudFront timing: deploy the API first without CloudFront and measure its speed, then add CloudFront when frontend work starts
-- Database: PostgreSQL on the smallest RDS size, created separately from Beanstalk
+- Database: PostgreSQL 18 on the smallest RDS size, created separately from Beanstalk
 - Infrastructure: AWS CDK in Java
 - Deployment: through Jenkins (for now), running in Docker on Peter's computer. Peter starts each deployment, and none are automatic.
 - Operations: ability to shut down and restore the project, handled by DevOps jobs to be added later (details later)
@@ -80,6 +90,8 @@ All paths are under `/api/v1`.
 
 - Claude Code on Claude Pro
 - Windows 11 with WSL 2 (Ubuntu), and Docker for the local database
+- Local database: PostgreSQL 18.7 in Docker Compose, the same version as the tests
+- Made-up sample data and local database settings stay outside the packaged application. Everywhere else, database credentials come from environment variables.
 - One public GitHub repository, `ornidex`, which also serves as a portfolio project
 - Backend first (API, Spring Boot and database), with the frontend later
 
@@ -103,4 +115,3 @@ All paths are under `/api/v1`.
 ## Next actions
 
 1. Submit the eBird dataset request, if not done yet.
-2. Build the Spring Boot skeleton.
