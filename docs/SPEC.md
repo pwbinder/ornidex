@@ -62,6 +62,10 @@ All paths are under `/api/v1`.
 ### Architecture
 
 - API: Java and Spring Boot, prioritizing response speed
+- Versions: Java 25 and Spring Boot 4.2, built with Maven
+- Database access: JdbcClient, with SQL written by hand
+- Database changes: Flyway, with numbered SQL files
+- Database tests: Testcontainers, using a real PostgreSQL in Docker
 - Hosting: single-instance Elastic Beanstalk
 - CloudFront timing: deploy the API first without CloudFront and measure its speed, then add CloudFront when frontend work starts
 - Database: PostgreSQL on the smallest RDS size, created separately from Beanstalk
@@ -86,7 +90,6 @@ All paths are under `/api/v1`.
 
 - Data: eBird Basic Dataset plus Sampling Event Data, using complete checklists only
 - Labels: Abundant (20%+), Common (5% to under 20%), Uncommon (1% to under 5%), Rare (under 1%)
-- Spring Boot: JdbcClient, Flyway and Testcontainers
 - Hosting: CloudFront for caching (added with the frontend), S3 for website files and raw data
 - AWS region: us-east-2
 - Response target: under 300 ms for most requests
@@ -103,4 +106,4 @@ All paths are under `/api/v1`.
 ## Next actions
 
 1. Submit the eBird dataset request, if not done yet.
-2. Confirm the Spring Boot tools, then build the Spring Boot skeleton.
+2. Build the Spring Boot skeleton.
