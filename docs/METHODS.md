@@ -41,7 +41,7 @@ Each month has four "weeks", which makes 48 in a year:
 
 The fourth is 7 to 10 days long, depending on the month. When you choose a date, you see results for the week it falls in.
 
-## What the labels mean *(proposed)*
+## What the labels mean
 
 | Label | Share of checklists |
 | --- | --- |
