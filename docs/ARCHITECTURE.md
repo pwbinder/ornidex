@@ -1,0 +1,181 @@
+# Ornidex architecture
+
+Updated December 31, 2026
+
+**Status: proposed.** These diagrams show one way to build what [SPEC.md](SPEC.md) describes. If the two disagree, SPEC.md wins.
+
+In the flowcharts, the border shows the status of each part:
+
+- **Solid border:** decided in the spec
+- **Dashed border:** proposed
+- **Dotted red border with "?":** open
+
+Arrows between parts are proposed, even where both parts are decided.
+
+## 1. Running system
+
+```mermaid
+flowchart TB
+    user["Visitor's browser"]
+
+    subgraph aws["AWS, us-east-2 (region proposed)"]
+        cf["CloudFront<br/>caches responses"]
+        web["S3<br/>website files"]
+        api["Elastic Beanstalk, single instance<br/>Spring Boot API"]
+        db[("RDS PostgreSQL<br/>smallest size")]
+    end
+
+    user -->|HTTPS| cf
+    cf -->|"website files"| web
+    cf -->|"/api/v1/*"| api
+    api -->|SQL| db
+
+    classDef decided fill:#e8f1fb,stroke:#1f5fa8,stroke-width:2px,color:#111
+    classDef proposed fill:#fff,stroke:#555,stroke-width:2px,stroke-dasharray:8 4,color:#111
+    classDef outside fill:#eee,stroke:#999,color:#111
+    class api,db decided
+    class cf,web proposed
+    class user outside
+```
+
+CloudFront is a global service, so it is drawn with the region only for simplicity. RDS is created separately from Beanstalk, so replacing the API environment does not delete the database.
+
+## 2. Data import
+
+```mermaid
+flowchart LR
+    ebird["eBird<br/>Basic Dataset and<br/>Sampling Event Data"]
+    pc["Peter's computer<br/>manual download"]
+    raw["S3<br/>private raw data"]
+    conv["? Conversion<br/>where and how it runs"]
+    db[("PostgreSQL<br/>weekly counts")]
+
+    ebird -->|"periodic batch"| pc
+    pc -->|upload| raw
+    raw --> conv
+    conv -->|"complete checklists only"| db
+
+    classDef decided fill:#e8f1fb,stroke:#1f5fa8,stroke-width:2px,color:#111
+    classDef proposed fill:#fff,stroke:#555,stroke-width:2px,stroke-dasharray:8 4,color:#111
+    classDef open fill:#fff,stroke:#c0392b,stroke-width:3px,stroke-dasharray:2 3,color:#111
+    class pc,db decided
+    class ebird,raw proposed
+    class conv open
+```
+
+eBird as the source is decided. The choice of these two datasets is proposed.
+
+## 3. Data model (proposed)
+
+```mermaid
+erDiagram
+    county ||--o{ county_week : "has weekly totals"
+    county ||--o{ species_county_week : "has detections"
+    species ||--o{ species_county_week : "is detected in"
+
+    county {
+        text code PK
+        text name
+        text state
+        float center_latitude
+        float center_longitude
+    }
+    species {
+        text id PK
+        text common_name
+        text scientific_name
+        int taxonomic_order
+    }
+    county_week {
+        text county_code PK, FK
+        int week PK
+        int checklist_count
+    }
+    species_county_week {
+        text species_id PK, FK
+        text county_code PK, FK
+        int week PK
+        int detection_count
+    }
+```
+
+The spec names the columns. The types and keys here are suggestions.
+
+For one species, county and week:
+
+`frequency = detection_count / checklist_count`
+
+That percentage gives the label: Abundant, Common, Uncommon or Rare.
+
+## 4. Request: likely birds in a county (proposed)
+
+```mermaid
+sequenceDiagram
+    actor V as Visitor
+    participant C as CloudFront
+    participant A as Spring Boot API
+    participant D as PostgreSQL
+
+    V->>C: GET /api/v1/counties/{code}/birds?date=
+    alt Response is cached
+        C-->>V: Cached list
+    else Not cached
+        C->>A: Forward request
+        A->>A: Turn date into week (rule open)
+        A->>D: Read counts for county and week
+        D-->>A: Detection and checklist counts
+        A->>A: Calculate frequency and label
+        A-->>C: Bird list
+        C-->>V: Bird list
+    end
+```
+
+`GET /species/{id}/counties?date=` works the same way, but reads one species across all covered counties. The target is under 300 ms for most requests.
+
+## 5. Development and deployment
+
+```mermaid
+flowchart LR
+    subgraph pc["Windows 11 with WSL 2 (Ubuntu)"]
+        cc["Claude Code"]
+        code["ornidex working copy"]
+        local[("PostgreSQL<br/>in Docker")]
+    end
+    gh["GitHub<br/>private repo ornidex"]
+    how["? Deployment<br/>from computer or GitHub"]
+    cdk["AWS CDK in Java"]
+    aws["AWS resources"]
+
+    cc --> code
+    code -->|"runs against"| local
+    code -->|push| gh
+    code -.-> how
+    gh -.-> how
+    how --> cdk
+    cdk --> aws
+
+    classDef decided fill:#e8f1fb,stroke:#1f5fa8,stroke-width:2px,color:#111
+    classDef open fill:#fff,stroke:#c0392b,stroke-width:3px,stroke-dasharray:2 3,color:#111
+    class cc,code,local,gh,cdk,aws decided
+    class how open
+```
+
+## Open architecture questions
+
+The spec does not answer these yet.
+
+- **Conversion:** where does it run, and what starts the monthly refresh?
+- **Deployment:** does it run from Peter's computer or from GitHub?
+- **Shutdown and restore:** DevOps jobs will handle this later. What do they remove, and what do they keep? A stopped RDS instance [restarts by itself after seven days](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_StopInstance.html), and its storage is still billed. A longer shutdown needs another method, such as a snapshot.
+- **CloudFront to API connection:** a single-instance environment has no load balancer to handle HTTPS, so [HTTPS has to be set up on the instance](https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/https-singleinstance.html). Is that needed, or is HTTP acceptable for this public, read-only traffic?
+- **Network access:** can the database be reached only from the API, and how does the import reach it?
+- **Cache time:** how long does CloudFront keep responses, and is the cache cleared after an import?
+
+## eBird terms that affect the design
+
+From the [eBird Data Access Terms of Use](https://www.birds.cornell.edu/home/ebird-data-access-terms-of-use), checked December 31, 2026:
+
+- The original data must not be published or passed on. Keep raw files in a private bucket and out of Git.
+- Commercial use needs written permission.
+- Products made from the data need an acknowledgement and citation, so the website will include an eBird citation.
+- Derived datasets that are passed on must carry the same terms. Check whether this applies to the public API.
