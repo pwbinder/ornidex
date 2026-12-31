@@ -76,6 +76,7 @@ erDiagram
     county ||--o{ county_week : "has weekly totals"
     county ||--o{ species_county_week : "has detections"
     species ||--o{ species_county_week : "is detected in"
+    county_week ||--o{ species_county_week : "is the total for"
     county ||--o{ county_week_year : "has yearly totals"
     county ||--o{ species_county_week_year : "has yearly detections"
     species ||--o{ species_county_week_year : "is detected in"
@@ -119,9 +120,9 @@ erDiagram
     }
 ```
 
-The spec names the columns. The first four tables exist in the API's first migration, with these types and keys (`float` is `double precision`). The types and keys of the yearly tables are suggestions, and those tables are created with the import.
+The spec names the columns. The first four tables exist in the API's migrations, with these types and keys (`float` is `double precision`). The types and keys of the yearly tables are suggestions, and those tables are created with the import.
 
-The primary key of `species_county_week` starts with county and week, which serves birds in a county. A second index on species and week serves counties for a species.
+The primary key of `species_county_week` starts with county and week, which serves birds in a county. A second index on species and week serves counties for a species. A foreign key on county and week means detections cannot be stored without a checklist total for the same county and week.
 
 For one species, county and week:
 
