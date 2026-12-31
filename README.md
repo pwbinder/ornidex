@@ -1,5 +1,7 @@
 # ornidex
 
+[![API tests](https://github.com/pwbinder/ornidex/actions/workflows/api-tests.yml/badge.svg?branch=main)](https://github.com/pwbinder/ornidex/actions/workflows/api-tests.yml?query=branch%3Amain)
+
 A Pokedex-style bird encyclopedia. See the [spec](docs/SPEC.md), the [architecture](docs/ARCHITECTURE.md) and [how the percentages work](docs/METHODS.md).
 
 ## Run the API locally
@@ -35,6 +37,8 @@ Docker must be running, because the tests start their own PostgreSQL. The local 
 ```bash
 ./mvnw test
 ```
+
+GitHub Actions also runs them automatically on every pull request to `main` and every push to `main`.
 
 ## Database settings
 

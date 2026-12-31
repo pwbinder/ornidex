@@ -92,6 +92,7 @@ All paths except the health check are under `/api/v1`.
 - Windows 11 with WSL 2 (Ubuntu), and Docker for the local database
 - Local database: PostgreSQL 18.7 in Docker Compose, the same version as the tests
 - Made-up sample data and local database settings stay outside the packaged application. Everywhere else, database credentials come from environment variables.
+- Automated tests: GitHub Actions runs the API tests on every pull request to `main` and every push to `main`. It never deploys.
 - One public GitHub repository, `ornidex`, which also serves as a portfolio project
 - Backend first (API, Spring Boot and database), with the frontend later
 
