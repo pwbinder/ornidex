@@ -1,0 +1,25 @@
+# Local development database only.
+# These credentials are for this local database. Never reuse them anywhere else.
+name: ornidex
+
+services:
+  db:
+    # Keep this version the same as in TestcontainersConfig.java.
+    image: postgres:18.7
+    environment:
+      POSTGRES_DB: ornidex_local
+      POSTGRES_USER: ornidex_local
+      POSTGRES_PASSWORD: local-development-only
+    ports:
+      # Reachable only from this computer.
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "ornidex_local", "-d", "ornidex_local"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  db-data:

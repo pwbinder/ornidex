@@ -16,6 +16,10 @@ The percentage is the share of checklists that include a bird, for one county an
 
 It tells you how often birders report a bird. It does not tell you how many of that bird there are, or guarantee that you will see one.
 
+Percentages are rounded to one decimal. Labels use the exact value, so a bird at 4.96% shows as 5.0% but is labeled Uncommon.
+
+If a county has no checklists for that time of year, Ornidex says there is no data instead of showing 0%. If there are checklists but none include a bird, that bird is not listed.
+
 ## Which checklists count
 
 - **The last 10 years are combined.** This gives quieter counties more data to work with.

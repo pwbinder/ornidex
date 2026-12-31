@@ -1,0 +1,14 @@
+# Database settings have no defaults here. Outside local development, set the environment variables
+# SPRING_DATASOURCE_URL, SPRING_DATASOURCE_USERNAME and SPRING_DATASOURCE_PASSWORD.
+spring:
+  application:
+    name: ornidex-api
+  mvc:
+    problemdetails:
+      enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

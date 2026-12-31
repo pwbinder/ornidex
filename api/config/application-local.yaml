@@ -1,0 +1,12 @@
+# Local development settings, used only with the "local" profile.
+# This folder is outside src/, so it is not packaged into the application jar.
+# The credentials match compose.yaml. Never reuse them anywhere else.
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/ornidex_local
+    username: ornidex_local
+    password: local-development-only
+  flyway:
+    locations:
+      - classpath:db/migration
+      - filesystem:local/sample-data

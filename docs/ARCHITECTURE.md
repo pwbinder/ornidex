@@ -24,7 +24,7 @@ flowchart TB
         cf["CloudFront<br/>caches responses"]
         web["S3<br/>website files"]
         api["Elastic Beanstalk, single instance<br/>Spring Boot API"]
-        db[("RDS PostgreSQL<br/>smallest size")]
+        db[("RDS PostgreSQL 18<br/>smallest size")]
     end
 
     user -->|HTTPS| cf
@@ -119,7 +119,9 @@ erDiagram
     }
 ```
 
-The spec names the columns. The types and keys here are suggestions. The yearly tables are created with the import, not with the API skeleton.
+The spec names the columns. The first four tables exist in the API's first migration, with these types and keys (`float` is `double precision`). The types and keys of the yearly tables are suggestions, and those tables are created with the import.
+
+The primary key of `species_county_week` starts with county and week, which serves birds in a county. A second index on species and week serves counties for a species.
 
 For one species, county and week:
 
@@ -144,15 +146,19 @@ sequenceDiagram
     else Not cached
         C->>A: Forward request
         A->>A: Turn date into week
-        A->>D: Read counts for county and week
-        D-->>A: Detection and checklist counts
-        A->>A: Calculate frequency and label
+        A->>D: Look up county and its checklist count
+        D-->>A: County and checklist count
+        opt County has checklists that week
+            A->>D: Read detections for county and week
+            D-->>A: Birds and detection counts
+            A->>A: Calculate frequency and label
+        end
         A-->>C: Bird list
         C-->>V: Bird list
     end
 ```
 
-`GET /species/{id}/counties?date=` works the same way, but reads one species across all covered counties. The target is under 300 ms for most requests.
+`GET /species/{id}/counties?date=` works the same way, but reads one species across all covered counties. An unknown county or species returns 404, and an invalid date returns 400. The target is under 300 ms for most requests.
 
 ## 5. Development and deployment
 
@@ -161,7 +167,7 @@ flowchart LR
     subgraph pc["Windows 11 with WSL 2 (Ubuntu)"]
         cc["Claude Code"]
         code["ornidex working copy"]
-        local[("PostgreSQL<br/>in Docker")]
+        local[("PostgreSQL 18<br/>in Docker Compose")]
         jenkins["Jenkins in Docker<br/>started by Peter"]
     end
     gh["GitHub<br/>public repo ornidex"]
