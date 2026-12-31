@@ -30,6 +30,7 @@ Each design choice has one of three labels:
 
 - API: Java and Spring Boot, prioritizing response speed
 - Hosting: single-instance Elastic Beanstalk
+- CloudFront timing: deploy the API first without CloudFront and measure its speed, then add CloudFront when frontend work starts
 - Database: PostgreSQL on the smallest RDS size, created separately from Beanstalk
 - Infrastructure: AWS CDK in Java
 - Operations: ability to shut down and restore the project, handled by DevOps jobs to be added later (details later)
@@ -68,7 +69,7 @@ All paths are under `/api/v1`.
 - Data: eBird Basic Dataset plus Sampling Event Data, using complete checklists only
 - Labels: Abundant (20%+), Common (5% to under 20%), Uncommon (1% to under 5%), Rare (under 1%)
 - Spring Boot: JdbcClient, Flyway and Testcontainers
-- Hosting: CloudFront for caching, S3 for website files and raw data
+- Hosting: CloudFront for caching (added with the frontend), S3 for website files and raw data
 - AWS region: us-east-2
 - Response target: under 300 ms for most requests
 - Coverage reference point: Gateway Arch
@@ -91,6 +92,5 @@ Claude raised these, and Peter has not answered them. Each suggestion is only a 
 
 ## Next actions
 
-1. Commit this as `docs/SPEC.md`.
-2. Submit the eBird dataset request, if not done yet.
-3. Confirm the data model and API, then build the Spring Boot skeleton.
+1. Submit the eBird dataset request, if not done yet.
+2. Confirm the data model and API, then build the Spring Boot skeleton.

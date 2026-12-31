@@ -14,6 +14,8 @@ Arrows between parts are proposed, even where both parts are decided.
 
 ## 1. Running system
 
+This is the full system, once the frontend exists. The first deployment has only the API and database, and requests go straight to the API. CloudFront and the website files are added when frontend work starts. That order is decided.
+
 ```mermaid
 flowchart TB
     user["Visitor's browser"]
@@ -109,6 +111,8 @@ That percentage gives the label: Abundant, Common, Uncommon or Rare.
 
 ## 4. Request: likely birds in a county (proposed)
 
+Until CloudFront is added, every request goes straight to the API and follows the "Not cached" path.
+
 ```mermaid
 sequenceDiagram
     actor V as Visitor
@@ -167,7 +171,7 @@ The spec does not answer these yet.
 - **Conversion:** where does it run, and what starts the monthly refresh?
 - **Deployment:** does it run from Peter's computer or from GitHub?
 - **Shutdown and restore:** DevOps jobs will handle this later. What do they remove, and what do they keep? A stopped RDS instance [restarts by itself after seven days](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_StopInstance.html), and its storage is still billed. A longer shutdown needs another method, such as a snapshot.
-- **CloudFront to API connection:** a single-instance environment has no load balancer to handle HTTPS, so [HTTPS has to be set up on the instance](https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/https-singleinstance.html). Is that needed, or is HTTP acceptable for this public, read-only traffic?
+- **HTTPS to the API:** a single-instance environment has no load balancer to handle HTTPS, so [HTTPS has to be set up on the instance](https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/https-singleinstance.html). Is it needed for the first deployment, when requests go straight to the API? Is it needed later, between CloudFront and the API?
 - **Network access:** can the database be reached only from the API, and how does the import reach it?
 - **Cache time:** how long does CloudFront keep responses, and is the cache cleared after an import?
 
